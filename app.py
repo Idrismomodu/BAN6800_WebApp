@@ -6,7 +6,7 @@ import numpy as np
 # Load model
 model = joblib.load("model.pkl")
 
-# If you used a scaler, try loading it (ignore if not found)
+# Try to load scaler (optional)
 try:
     scaler = joblib.load("scaler.pkl")
 except:
@@ -14,10 +14,10 @@ except:
 
 app = FastAPI(title="RFM KMeans API")
 
+# ✅ Adjust to 2 features
 class RFMInput(BaseModel):
     recency: float
     frequency: float
-    monetary: float
 
 @app.get("/")
 def home():
@@ -25,8 +25,10 @@ def home():
 
 @app.post("/predict")
 def predict(data: RFMInput):
-    features = np.array([[data.recency, data.frequency, data.monetary]])
-    if scaler:
+    # ✅ Only 2 inputs now
+    features = np.array([[data.recency, data.frequency]])
+    if scaler is not None:
         features = scaler.transform(features)
     cluster = int(model.predict(features)[0])
     return {"cluster": cluster}
+
